@@ -11,5 +11,7 @@ public class DTO {
 
     public Adestrador getAdestrador() { return adestrador; }
     public void setAdestrador(Adestrador adestrador) { this.adestrador = adestrador; }
+
+
 }
 

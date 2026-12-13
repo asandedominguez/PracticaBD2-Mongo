@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.example.model.Adestrador;
 import org.example.model.DTO;
 import org.example.model.Pokemon;
-import org.example.service.AdestradorService;
 import org.example.service.PokemonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +37,10 @@ public class PokemonController {
     @GetMapping("/pokemon/{id}")
     public ResponseEntity<Pokemon> obterPokemonPorId(@PathVariable String id) {
         Optional<Pokemon> pokemon = pokemonService.getById(id);
-        return pokemon.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+        if (pokemon.isPresent()) {
+            return ResponseEntity.ok(pokemon.get());
+        }
+        return ResponseEntity.notFound().build();
     }
 
     @Operation(summary = "Actualizar un Pokémon")
@@ -51,7 +53,7 @@ public class PokemonController {
             pokemon.setTipo(pokemonDetails.getTipo());
             pokemon.setNivel(pokemonDetails.getNivel());
             pokemon.setHabilidades(pokemonDetails.getHabilidades());
-            pokemon.setIdAdestrador(pokemonDetails.getIdAdestrador());
+            pokemon.setAdestrador(pokemonDetails.getAdestrador());
             Pokemon pokemonActualizado = pokemonService.upsert(pokemon);
             return ResponseEntity.ok(pokemonActualizado);
         } else {
@@ -69,17 +71,11 @@ public class PokemonController {
         }
     }
 
-    @Autowired
-    private AdestradorService adestradorService;
-
     @Operation(summary = "Crear un Pokémon e o seu Adestrador á vez")
     @PostMapping("/pokemon-con-adestrador")
     public Pokemon crearPokemonConAdestrador(@RequestBody DTO dto) {
-        Adestrador adestradorGardado = adestradorService.upsert(dto.getAdestrador());
-
         Pokemon pokemon = dto.getPokemon();
-        pokemon.setIdAdestrador(adestradorGardado.getId());
-
+        pokemon.setAdestrador(dto.getAdestrador());
         return pokemonService.upsert(pokemon);
     }
 
@@ -87,17 +83,19 @@ public class PokemonController {
     @GetMapping("/pokemon/{id}/adestrador")
     public ResponseEntity<Adestrador> obterAdestradorDePokemon(@PathVariable String id) {
         Optional<Pokemon> pokemonOpt = pokemonService.getById(id);
-
-        if (pokemonOpt.isPresent()) {
-            String idAdestrador = pokemonOpt.get().getIdAdestrador();
-            Optional<Adestrador> adestradorOpt = adestradorService.getById(idAdestrador);
-
-            if (adestradorOpt.isPresent()) {
-                return ResponseEntity.ok(adestradorOpt.get());
-            }
+        if (pokemonOpt.isPresent() && pokemonOpt.get().getAdestrador() != null) {
+            return ResponseEntity.ok(pokemonOpt.get().getAdestrador());
         }
-
         return ResponseEntity.notFound().build();
     }
 
+    @Operation(summary = "Obter a información do adestrador polo seu ID")
+    @GetMapping("/adestrador/{idAdestrador}")
+    public ResponseEntity<Adestrador> obterAdestradorPorId(@PathVariable String idAdestrador) {
+        List<Pokemon> pokemons = pokemonService.getByAdestradorId(idAdestrador);
+        if (!pokemons.isEmpty()) {
+            return ResponseEntity.ok(pokemons.get(0).getAdestrador());
+        }
+        return ResponseEntity.notFound().build();
+    }
 }
