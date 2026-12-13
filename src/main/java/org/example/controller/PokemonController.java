@@ -1,7 +1,10 @@
 package org.example.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import org.example.model.Adestrador;
+import org.example.model.DTO;
 import org.example.model.Pokemon;
+import org.example.service.AdestradorService;
 import org.example.service.PokemonService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -65,4 +68,36 @@ public class PokemonController {
             return ResponseEntity.notFound().build();
         }
     }
+
+    @Autowired
+    private AdestradorService adestradorService;
+
+    @Operation(summary = "Crear un Pokémon e o seu Adestrador á vez")
+    @PostMapping("/pokemon-con-adestrador")
+    public Pokemon crearPokemonConAdestrador(@RequestBody DTO dto) {
+        Adestrador adestradorGardado = adestradorService.upsert(dto.getAdestrador());
+
+        Pokemon pokemon = dto.getPokemon();
+        pokemon.setIdAdestrador(adestradorGardado.getId());
+
+        return pokemonService.upsert(pokemon);
+    }
+
+    @Operation(summary = "Obter a información do adestrador a partir do ID dun Pokémon")
+    @GetMapping("/pokemon/{id}/adestrador")
+    public ResponseEntity<Adestrador> obterAdestradorDePokemon(@PathVariable String id) {
+        Optional<Pokemon> pokemonOpt = pokemonService.getById(id);
+
+        if (pokemonOpt.isPresent()) {
+            String idAdestrador = pokemonOpt.get().getIdAdestrador();
+            Optional<Adestrador> adestradorOpt = adestradorService.getById(idAdestrador);
+
+            if (adestradorOpt.isPresent()) {
+                return ResponseEntity.ok(adestradorOpt.get());
+            }
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
 }
