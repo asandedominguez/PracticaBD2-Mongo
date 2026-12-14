@@ -30,6 +30,10 @@ public class PokemonService {
         return pokemonRepository.findById(id);
     }
 
+    public List<Pokemon> getByAdestradorId(String idAdestrador) {
+        return pokemonRepository.findByAdestradorId(idAdestrador);
+    }
+
     public boolean deleteById(String id) {
         if (pokemonRepository.existsById(id)) {
             pokemonRepository.deleteById(id);

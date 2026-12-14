@@ -14,17 +14,17 @@ public class Pokemon {
     private List<String> tipo;
     private int nivel;
     private List<String> habilidades;
-    private String idAdestrador;
+    private Adestrador adestrador;
 
     public Pokemon() {
     }
 
-    public Pokemon(String nome, List<String> tipo, int nivel, List<String> habilidades, String idAdestrador) {
+    public Pokemon(String nome, List<String> tipo, int nivel, List<String> habilidades, Adestrador adestrador) {
         this.nome = nome;
         this.tipo = tipo;
         this.nivel = nivel;
         this.habilidades = habilidades;
-        this.idAdestrador = idAdestrador;
+        this.adestrador = adestrador;
     }
 
     public String getId() {
@@ -67,11 +67,11 @@ public class Pokemon {
         this.habilidades = habilidades;
     }
 
-    public String getIdAdestrador () {
-        return idAdestrador;
+    public Adestrador getAdestrador () {
+        return adestrador;
     }
 
-    public void setIdAdestrador(String idAdestrador) {
-        this.idAdestrador = idAdestrador;
+    public void setAdestrador (Adestrador adestrador) {
+        this.adestrador = adestrador;
     }
 }
